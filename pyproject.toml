@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "titanic-survival-predictor"
+version = "0.1.0"
+description = "Titanic passenger survival prediction with scikit-learn"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "scikit-learn==1.8.0",
+    "pandas==2.2.3",
+    "numpy==2.3.5",
+    "scipy==1.17.0",
+    "joblib==1.5.3",
+]
+
+[project.optional-dependencies]
+tracking = ["mlflow>=3,<4"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+titanic_predictor = ["artifacts/*.joblib", "artifacts/*.json"]
