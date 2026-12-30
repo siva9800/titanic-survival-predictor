@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Build and install package
+        run: |
+          python -m pip install build
+          python -m build --wheel
+          python -m pip install dist/*.whl -r web/requirements.txt httpx
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+      - name: Save wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: titanic-wheel
+          path: dist/*.whl
+      - name: Build container
+        run: docker build -t titanic-predictor:ci .
+      - name: Check container
+        run: |
+          docker run --name titanic-ci -d -p 8000:8000 titanic-predictor:ci
+          trap 'docker logs titanic-ci; docker rm -f titanic-ci' EXIT
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://localhost:8000/health
+          curl --fail -X POST http://localhost:8000/predict \
+            -H 'Content-Type: application/json' \
+            -d '{"pclass":1,"sex":"female","age":29,"sibsp":0,"parch":0,"fare":80,"embarked":"S"}'
