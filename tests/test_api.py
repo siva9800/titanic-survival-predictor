@@ -1,9 +1,9 @@
 import unittest
 
 from fastapi.testclient import TestClient
+from test_predictor import PASSENGER
 
 from web.app import app
-from test_predictor import PASSENGER
 
 
 class ApiTests(unittest.TestCase):
@@ -26,6 +26,8 @@ class ApiTests(unittest.TestCase):
             response = client.post("/predict", json=dict(PASSENGER, age=-10))
             self.assertEqual(response.status_code, 422)
             self.assertEqual(client.post("/predict/batch", json=[]).status_code, 422)
+            too_many = [PASSENGER] * 101
+            self.assertEqual(client.post("/predict/batch", json=too_many).status_code, 422)
 
 
 if __name__ == "__main__":

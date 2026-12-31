@@ -1,4 +1,5 @@
 import unittest
+import warnings
 
 from titanic_predictor import Predictor
 
@@ -30,7 +31,13 @@ class PredictorTests(unittest.TestCase):
 
     def test_artifact_metadata(self):
         self.assertEqual(self.predictor.metadata["dataset"], "OpenML Titanic (40945)")
-        self.assertEqual(self.predictor.metadata["training_rows"] + self.predictor.metadata["test_rows"], 1309)
+        metadata = self.predictor.metadata
+        self.assertEqual(metadata["training_rows"] + metadata["test_rows"], 1309)
+
+    def test_no_version_warning_with_pinned_sklearn(self):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            Predictor()
 
 
 if __name__ == "__main__":

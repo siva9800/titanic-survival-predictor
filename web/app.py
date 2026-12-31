@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
+from importlib.metadata import version
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
@@ -19,13 +20,20 @@ class Passenger(BaseModel):
     embarked: Literal["C", "Q", "S"] | None = None
 
 
+PassengerBatch = Annotated[list[Passenger], Field(min_length=1, max_length=100)]
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     app.state.predictor = Predictor()
     yield
 
 
-app = FastAPI(title="Titanic Survival Predictor", version="0.1.0", lifespan=lifespan)
+app = FastAPI(
+    title="Titanic Survival Predictor",
+    version=version("titanic-survival-predictor"),
+    lifespan=lifespan,
+)
 
 
 @app.get("/", include_in_schema=False)
@@ -49,12 +57,5 @@ def predict(passenger: Passenger, request: Request):
 
 
 @app.post("/predict/batch")
-def predict_batch(
-    passengers: list[Passenger],
-    request: Request,
-):
-    from fastapi import HTTPException
-
-    if not 1 <= len(passengers) <= 100:
-        raise HTTPException(status_code=422, detail="Send between 1 and 100 passengers")
+def predict_batch(passengers: PassengerBatch, request: Request):
     return request.app.state.predictor.predict([p.model_dump() for p in passengers])
