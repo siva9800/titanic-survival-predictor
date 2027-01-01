@@ -1,10 +1,12 @@
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 WORKDIR /build
 COPY pyproject.toml ./
 COPY src ./src
 RUN pip wheel --no-deps --wheel-dir /wheels .
 
-FROM python:3.12-slim
+FROM python:3.15-slim
+LABEL org.opencontainers.image.source="https://github.com/siva9800/titanic-survival-predictor" \
+      org.opencontainers.image.description="Titanic survival prediction API"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
 COPY --from=builder /wheels /wheels
