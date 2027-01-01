@@ -36,8 +36,9 @@ class Predictor:
             if set(row) != set(FEATURES):
                 raise ValueError("Expected fields: " + ", ".join(FEATURES))
 
-        frame = pd.DataFrame(rows, columns=FEATURES)
-        # None becomes NaN here, which the pipeline's imputers fill in.
+        frame = pd.DataFrame(rows, columns=FEATURES, dtype=object)
+        # Normalize missing values regardless of batch composition.
+        frame = frame.where(frame.notna(), float("nan"))
         frame[NUMERIC] = frame[NUMERIC].apply(pd.to_numeric, errors="raise")
         labels = self._model.predict(frame)
         positive_index = list(self._model.classes_).index(1)

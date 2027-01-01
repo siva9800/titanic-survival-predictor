@@ -24,6 +24,7 @@ class PredictorTests(unittest.TestCase):
         results = self.predictor.predict([PASSENGER, missing])
         self.assertEqual(len(results), 2)
         self.assertEqual(results[0], self.predictor.predict([PASSENGER])[0])
+        self.assertEqual(results[1], self.predictor.predict([missing])[0])
 
     def test_missing_field_rejected(self):
         with self.assertRaises(ValueError):
